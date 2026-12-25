@@ -148,60 +148,8 @@ void ensureDataDirs()
   mkdir(NX_DATA_DIR "/cheats", 0777);
 }
 
-static bool pathExists(const std::string & path)
-{
-  struct stat st;
-  return stat(path.c_str(), &st) == 0;
-}
-
-static bool isDirectory(const std::string & path)
-{
-  struct stat st;
-  return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
-}
-
-// Moves the contents of 'from' into 'to' entry by entry, recursing into
-// directories that exist on both sides (games/, cache/).
-static void moveTree(const std::string & from, const std::string & to)
-{
-  DIR * d = opendir(from.c_str());
-  if (!d) return;
-
-  std::vector<std::string> names;
-  while (struct dirent * e = readdir(d)) {
-    if (strcmp(e->d_name, ".") != 0 && strcmp(e->d_name, "..") != 0)
-      names.push_back(e->d_name);
-  }
-  closedir(d);
-
-  for (const std::string & name : names) {
-    std::string src = from + "/" + name;
-    std::string dst = to + "/" + name;
-    if (!pathExists(dst)) {
-      if (rename(src.c_str(), dst.c_str()) == 0)
-        printf("Moved %s -> %s\n", src.c_str(), dst.c_str());
-      else
-        printf("Could not move %s -> %s\n", src.c_str(), dst.c_str());
-    } else if (isDirectory(src) && isDirectory(dst)) {
-      moveTree(src, dst);
-    } else {
-      printf("Kept %s: %s already exists\n", src.c_str(), dst.c_str());
-    }
-  }
-
-  // Only succeeds once everything has been moved out
-  rmdir(from.c_str());
-}
-
-void migrateOldDataDir()
-{
-  if (!isDirectory(NX_OLD_DATA_DIR)) return;
-  printf("Migrating %s to %s\n", NX_OLD_DATA_DIR, NX_DATA_DIR);
-  moveTree(NX_OLD_DATA_DIR, NX_DATA_DIR);
-}
-
 static const char * kDefaultSettings =
-  "# YabaSanshiro NX settings. Delete this file to restore the defaults.\n"
+  "# Darkon SS settings. Delete this file to restore the defaults.\n"
   "\n"
   "[emulation]\n"
   "# SH2 CPU core: dynarec (fast) or interpreter (slow, for debugging)\n"

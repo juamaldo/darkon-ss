@@ -121,7 +121,7 @@ HttpResult HttpGet(const std::string& url, const std::string& bearer, std::strin
   curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
   curl_easy_setopt(curl, CURLOPT_TIMEOUT, 25L);
   curl_easy_setopt(curl, CURLOPT_MAXFILESIZE_LARGE, static_cast<curl_off_t>(MAX_BODY_SIZE));
-  curl_easy_setopt(curl, CURLOPT_USERAGENT, "YabaSanshiro-NX/" YAB_NX_RELEASE_VERSION);
+  curl_easy_setopt(curl, CURLOPT_USERAGENT, "DarkonSS/" YAB_NX_RELEASE_VERSION);
   const CURLcode result = curl_easy_perform(curl);
   long code = 0;
   curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);
@@ -413,6 +413,24 @@ int ArtworkScore(const Artwork& artwork)
   return static_cast<int>(std::min<long long>(pixels / 1000, 5000)) -
          static_cast<int>(aspect_error * 10000.0);
 }
+
+// The names in the libretro Saturn box art collection, read once from the app's own files
+const std::string& BoxArtIndexText()
+{
+  static const std::string text = [] {
+    std::string data;
+    if (FILE* file = std::fopen("romfs:/boxart/saturn.txt", "rb"))
+    {
+      char buffer[4096];
+      std::size_t count;
+      while ((count = std::fread(buffer, 1, sizeof(buffer), file)) > 0)
+        data.append(buffer, count);
+      std::fclose(file);
+    }
+    return data;
+  }();
+  return text;
+}
 }  // namespace
 
 bool Initialize()
@@ -428,6 +446,29 @@ void Shutdown()
   if (s_initialized)
     curl_global_cleanup();
   s_initialized = false;
+}
+
+std::string SearchTitle(const std::string& title)
+{
+  return BoxArt::StripTags(title);
+}
+
+std::vector<BoxArt::Match> FindBoxArt(const std::string& title, const std::string& region,
+                                      std::size_t limit)
+{
+  return BoxArt::Find(BoxArtIndexText(), title, region, limit);
+}
+
+Result DownloadBoxArt(const std::string& file, const std::string& output_path,
+                      const RequestOptions* options)
+{
+  const std::string& index = BoxArtIndexText();
+  const std::string commit = index.substr(0, index.find_first_of("\r\n"));
+  if (commit.empty() || file.empty())
+    return Result::NotFound;
+  return DownloadImage("https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/" +
+                           commit + "/Named_Boxarts/" + UrlEncode(file + ".png"),
+                       output_path, options);
 }
 
 Result SearchGames(const std::string& api_key, const std::string& title,
@@ -644,11 +685,12 @@ Result DownloadBestCover(const std::string& api_key, const std::string& title,
     return Result::Cancelled;
 
   std::vector<GameResult> games;
-  Result result = SearchGames(api_key, title, &games, options);
+  const std::string query = SearchTitle(title);
+  Result result = SearchGames(api_key, query, &games, options);
   if (result != Result::Ok)
     return result;
 
-  const std::string wanted = NormalizeTitle(title);
+  const std::string wanted = NormalizeTitle(query);
   std::stable_sort(games.begin(), games.end(),
                    [&](const GameResult& left, const GameResult& right) {
                      return GameMatchScore(wanted, left) > GameMatchScore(wanted, right);
@@ -698,11 +740,11 @@ const char* ResultMessage(Result result)
   case Result::NoKey:
     return "The SteamGridDB API key is missing or was rejected.";
   case Result::NetworkError:
-    return "Could not connect to SteamGridDB.";
+    return "Could not connect to the artwork service.";
   case Result::NotFound:
     return "No matching artwork was found.";
   case Result::Error:
-    return "SteamGridDB returned invalid data or the cover could not be written.";
+    return "The artwork service returned invalid data or the cover could not be written.";
   case Result::Cancelled:
     return "Cover download cancelled.";
   }

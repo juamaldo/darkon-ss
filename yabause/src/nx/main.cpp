@@ -459,8 +459,8 @@ static void printAddress(const char * label, u64 address)
 
 // Pauses a thread just long enough to read where it is, including the call
 // stack from its frame-pointer chain. Addresses inside our code are logged
-// relative to _start so they can be looked up in yabasanshiro.elf
-// (aarch64-none-elf-addr2line -f -e yabasanshiro.elf 0x...).
+// relative to _start so they can be looked up in darkonss.elf
+// (aarch64-none-elf-addr2line -f -e darkonss.elf 0x...).
 static void sampleThread(const char * name, Handle h)
 {
   ThreadContext ctx;
@@ -1390,8 +1390,7 @@ int main(int argc, char** argv)
 {
   nx::ensureDataDirs();
   initLog();
-  nx::migrateOldDataDir();
-  printf("YabaSanshiro NX %s (core %s, %s)\n", YAB_NX_RELEASE_VERSION, YAB_VERSION, GIT_SHA1);
+  printf("Darkon SS %s (core %s, %s)\n", YAB_NX_RELEASE_VERSION, YAB_VERSION, GIT_SHA1);
 
   shader_cache_path = nx::dataPath("cache/");
   snprintf(buppath, sizeof(buppath), "%s", nx::dataPath("backup.bin").c_str());
@@ -1411,7 +1410,7 @@ int main(int argc, char** argv)
     R_SUCCEEDED(threadStart(&watchdog));
 
   // Where hbloader should start us again when a game is left
-  const std::string self_path = argc > 0 && argv[0] && argv[0][0] ? argv[0] : NX_DATA_DIR "/yabasanshiro.nro";
+  const std::string self_path = argc > 0 && argv[0] && argv[0][0] ? argv[0] : NX_DATA_DIR "/darkonss.nro";
 
   // One game per process: running a second game after the first in the same process isn't
   // reliable (the launcher's SDL video and the emulator's EGL keep taking the display window

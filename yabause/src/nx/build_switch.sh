@@ -5,7 +5,7 @@
 #
 # Output, relative to the repository root:
 #   build/                                 CMake build tree, build.log has the full compiler output
-#   dist/switch/yabasanshiro/yabasanshiro.nro
+#   dist/switch/darkonss/darkonss.nro
 #                                          copy the contents of dist/ to the root of the SD card
 #
 # DKP_IMAGE selects the image: it needs devkitA64, libnx and the switch portlibs used here
@@ -52,7 +52,7 @@ cmake ${SRC} \
 make -j\$(nproc) > /work/build.log 2>&1 || { grep -E ' error: |undefined reference|Error [0-9]' /work/build.log | head -40; exit 1; }
 "
 
-DIST="${REPO_DIR}/dist/switch/yabasanshiro"
+DIST="${REPO_DIR}/dist/switch/darkonss"
 mkdir -p "${DIST}"
-cp "${REPO_DIR}/build/yabasanshiro.nro" "${DIST}/yabasanshiro.nro"
-echo "Built: ${DIST}/yabasanshiro.nro"
+cp "${REPO_DIR}/build/darkonss.nro" "${DIST}/darkonss.nro"
+echo "Built: ${DIST}/darkonss.nro"

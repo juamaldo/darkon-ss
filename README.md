@@ -1,4 +1,8 @@
-# YabaSanshiro NX
+# Darkon SS
+
+> Darkon SS is a fork of [YabaSanshiro NX](https://github.com/Thorhax/yabasanshiro-nx) 1.3.3 by
+> Thorhax. So far it changes the name, icon, SD card folder, cover downloads and build scripts, not the
+> emulation.
 
 A standalone Sega Saturn emulator for the Nintendo Switch, built on
 [YabaSanshiro](https://github.com/devmiyax/yabause) by devMiyax: its ARM64 dynamic recompiler and
@@ -13,8 +17,10 @@ NaGa's [Dolphin NX](https://github.com/NaGaa95/dolphin-nx) frontend.
   touch and controller navigation.
 - **Game formats**: `.cue`/`.bin`, `.chd`, `.iso`, `.ccd`/`.img`, `.mds`/`.mdf`.
 - **Storage**: SD card, USB drives (FAT, exFAT, NTFS) and SMB network shares.
-- **Covers**: import your own, or download them from [SteamGridDB](https://www.steamgriddb.com)
-  one game at a time or for the whole library.
+- **Covers**: Saturn box art from the
+  [libretro thumbnails](https://github.com/libretro-thumbnails/Sega_-_Saturn), one game at a time or
+  for the whole library, without an account. [SteamGridDB](https://www.steamgriddb.com) (with a key)
+  and your own images work too.
 - **HOME Menu shortcuts**: start a game straight from the Switch HOME Menu.
 - **Quick menu** (Minus + Plus in game): 10 save-state slots, cheats, disc eject and change,
   aspect ratio (saved for the game), FPS counter, console reset, return to the launcher.
@@ -37,13 +43,13 @@ NaGa's [Dolphin NX](https://github.com/NaGaa95/dolphin-nx) frontend.
 
 ## Installing
 
-1. Download `yabasanshiro.nro` from the [releases](../../releases).
-2. Copy it to `switch/yabasanshiro/` on the SD card.
-3. Put your games in `switch/yabasanshiro/games/` (subfolders are fine), and your BIOS files in
-   `switch/yabasanshiro/bios/`.
-4. Set the CPU to 1785 MHz, then start **YabaSanshiro NX** from the homebrew menu.
+1. Download `darkonss.nro` from the [releases](../../releases).
+2. Copy it to `switch/darkonss/` on the SD card.
+3. Put your games in `switch/darkonss/games/` (subfolders are fine), and your BIOS files in
+   `switch/darkonss/bios/`.
+4. Set the CPU to 1785 MHz, then start **Darkon SS** from the homebrew menu.
 
-Everything the app keeps lives in `switch/yabasanshiro/`:
+Everything the app keeps lives in `switch/darkonss/`:
 
 | Path | Contents |
 |---|---|
@@ -60,7 +66,7 @@ Everything the app keeps lives in `switch/yabasanshiro/`:
 
 ## BIOS
 
-Put the BIOS files in `switch/yabasanshiro/bios/`. One Japanese and one US/European BIOS cover
+Put the BIOS files in `switch/darkonss/bios/`. One Japanese and one US/European BIOS cover
 every game; with the default **Auto** setting the emulator picks the one matching each disc's
 region. A game can be set to a specific BIOS under **Game settings → Emulation → BIOS**.
 
@@ -127,7 +133,7 @@ The quick menu's **Cheats** page lists the game's cheats: **A** turns one on or 
 code with the keyboard (for example `1602E8F0 0063`; separate several codes with `+`) and
 **X** twice deletes one. Changes are saved straight away.
 
-Cheats are kept in RetroArch's `.cht` format in `switch/yabasanshiro/cheats/` (or its
+Cheats are kept in RetroArch's `.cht` format in `switch/darkonss/cheats/` (or its
 `Sega - Saturn/` subfolder), so RetroArch's Saturn cheat files can be copied in as they are.
 A file is found by the disc image's name (`Die Hard Arcade (USA).cht` for
 `Die Hard Arcade (USA).chd`) or by the disc's product code (`MK-81814.cht`); the Cheats page
@@ -145,14 +151,22 @@ Mesa, SDL2, curl, turbojpeg and ntfs-3g):
 yabause/src/nx/build_switch.sh
 ```
 
-The result is `dist/switch/yabasanshiro/yabasanshiro.nro`; `build.log` has the compiler output.
+The result is `dist/switch/darkonss/darkonss.nro`; `build.log` has the compiler output.
 `DKP_IMAGE` selects the Docker image. The Switch port's sources are in
 [`yabause/src/nx`](yabause/src/nx).
+
+On Windows it can also be built without Docker, using a local devkitPro install with the same
+portlibs. The result goes to the same place:
+
+```sh
+C:/devkitPro/msys2/usr/bin/bash.exe -l <path to this folder>/build_local.sh
+```
 
 ## Credits
 
 - **devMiyax** and the Yabause / YabaSanshiro contributors: the emulator, its dynarec and
   renderer, and the original Switch port.
+- **Thorhax**: YabaSanshiro NX, the Switch port this is forked from.
 - **NaGa**: the launcher and in-game menu, adapted from
   [Dolphin NX](https://github.com/NaGaa95/dolphin-nx) with his permission.
 - [libsmb2](https://github.com/sahlberg/libsmb2) (Ronnie Sahlberg),

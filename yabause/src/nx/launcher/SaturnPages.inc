@@ -70,7 +70,7 @@ constexpr SaturnOption SATURN_EMULATION_OPTIONS[] = {
     {"emulation", "bios", "BIOS", "auto", SATURN_BIOS,
      "Which Saturn BIOS starts the game. Auto uses a Japanese BIOS for Japanese discs and a US / "
      "European one for the rest; some games only run with one of them. Put the BIOS files in "
-     "switch/yabasanshiro/bios (sega_101.bin is the Japanese one, mpr-17933.bin the US / "
+     "switch/darkonss/bios (sega_101.bin is the Japanese one, mpr-17933.bin the US / "
      "European one). Emulated doesn't need a BIOS file but a few games misbehave with it."},
 };
 

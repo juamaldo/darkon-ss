@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "DolphinSwitch/BoxArtIndex.h"
+
 namespace DolphinSwitch::CoverDownload
 {
 enum class Result
@@ -60,6 +62,16 @@ struct CoverSelection
 
 bool Initialize();
 void Shutdown();
+// The name to search for: a disc image's file name without its "(USA) (Disc 1)" style tags
+std::string SearchTitle(const std::string& title);
+
+// Saturn box art from the libretro thumbnail collection; needs no account or key. FindBoxArt works
+// offline from the list in romfs. 'region' is the disc's: "japan", "usa", "europe" or empty.
+std::vector<BoxArt::Match> FindBoxArt(const std::string& title, const std::string& region,
+                                      std::size_t limit);
+Result DownloadBoxArt(const std::string& file, const std::string& output_path,
+                      const RequestOptions* options = nullptr);
+
 Result SearchGames(const std::string& api_key, const std::string& title,
                    std::vector<GameResult>* results, const RequestOptions* options = nullptr);
 Result FetchArtwork(const std::string& api_key, long game_id, std::vector<Artwork>* artwork,

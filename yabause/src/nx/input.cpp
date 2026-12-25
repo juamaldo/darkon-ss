@@ -94,7 +94,7 @@ static void writeDefaultFile(const std::string & path)
   FILE * fp = fopen(path.c_str(), "w");
   if (!fp) return;
 
-  fputs("# YabaSanshiro NX controls. Delete this file to restore the defaults.\n"
+  fputs("# Darkon SS controls. Delete this file to restore the defaults.\n"
         "#\n"
         "# Each line binds a Saturn button to one or more Switch buttons:\n"
         "#   SATURN_BUTTON = SWITCH_BUTTON [SWITCH_BUTTON ...]\n"

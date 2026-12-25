@@ -29,7 +29,7 @@ namespace DolphinSwitch::Forwarder
 namespace {
 
 std::string s_self_path;
-constexpr const char *kLauncherNro = "sdmc:/switch/yabasanshiro/yabasanshiro.nro";
+constexpr const char *kLauncherNro = "sdmc:/switch/darkonss/darkonss.nro";
 
 #define FWD_TRY(x) do { const Result _rc_ = (x); if (R_FAILED(_rc_)) return _rc_; } while (0)
 
@@ -891,7 +891,7 @@ std::string forwarderConfigPath(u64 tid)
 {
     char path[128];
     const int length = snprintf(path, sizeof(path),
-        "sdmc:/switch/yabasanshiro/forwarders/%016llx.cfg", static_cast<unsigned long long>(tid));
+        "sdmc:/switch/darkonss/forwarders/%016llx.cfg", static_cast<unsigned long long>(tid));
     return length > 0 && static_cast<size_t>(length) < sizeof(path) ? std::string(path) :
                                                                       std::string{};
 }
@@ -977,8 +977,8 @@ struct ForwarderConfigTransaction
     Result stage(u64 tid, const std::string &nroPath, const std::string &args)
     {
         struct stat directoryStat{};
-        if (mkdir("sdmc:/switch/yabasanshiro/forwarders", 0777) != 0 &&
-            (errno != EEXIST || stat("sdmc:/switch/yabasanshiro/forwarders", &directoryStat) != 0 ||
+        if (mkdir("sdmc:/switch/darkonss/forwarders", 0777) != 0 &&
+            (errno != EEXIST || stat("sdmc:/switch/darkonss/forwarders", &directoryStat) != 0 ||
              !S_ISDIR(directoryStat.st_mode)))
             return kForwarderIoError;
 
@@ -1491,7 +1491,7 @@ std::vector<LegacyForwarderConfig> findLegacyForwarders(
     if (pathSet.empty() && stableId.empty() && stableGameConfigPath.empty())
         return matches;
 
-    DIR *directory = opendir("sdmc:/switch/yabasanshiro/forwarders");
+    DIR *directory = opendir("sdmc:/switch/darkonss/forwarders");
     if (!directory)
         return matches;
     constexpr size_t maxDirectoryEntries = 4096;
@@ -1505,7 +1505,7 @@ std::vector<LegacyForwarderConfig> findLegacyForwarders(
         if (!parseForwarderConfigName(entry->d_name, &tid) || tid == currentTid ||
             matchedIds.contains(tid))
             continue;
-        const std::string path = std::string("sdmc:/switch/yabasanshiro/forwarders/") + entry->d_name;
+        const std::string path = std::string("sdmc:/switch/darkonss/forwarders/") + entry->d_name;
         std::string configuredNro;
         std::string configuredArguments;
         if (!readForwarderConfigFile(path, configuredNro, configuredArguments) ||
@@ -1628,7 +1628,7 @@ Result install_forwarder(const std::string &launch_arguments,
     // lets recreation replace the same title after an ISO rename or umsN: renumbering.
     const std::string hashSource = stable_id.empty()
         ? nroPath + launcherArgument + " " + launch_arguments
-        : "yabasanshiro-forwarder:" + stable_id;
+        : "darkonss-forwarder:" + stable_id;
     const u64 tid = makeForwarderTitleId(hashSource);
 
     ForwarderConfigTransaction config;
@@ -1803,7 +1803,7 @@ static bool CreateImpl(const std::string &launchArguments, const std::string &st
     if (R_SUCCEEDED(rc)) {
         nsInitialized = true;
         rc = install_forwarder(launchArguments, legacyLaunchArguments, legacyGamePaths,
-                               stableGameConfigPath, stableId, name.empty() ? "YabaSanshiro" : name,
+                               stableGameConfigPath, stableId, name.empty() ? "Darkon SS" : name,
                                author, nso, npdm, nacp, iconJpeg, stage);
     }
 
@@ -1827,7 +1827,7 @@ static bool CreateImpl(const std::string &launchArguments, const std::string &st
 
 bool CreateLauncher(char *err, std::size_t errSize)
 {
-    return CreateImpl({}, "launcher", {}, {}, {}, "YabaSanshiro", {},
+    return CreateImpl({}, "launcher", {}, {}, {}, "Darkon SS", {},
                       "romfs:/fwd/icon.jpg",
                       err, errSize);
 }

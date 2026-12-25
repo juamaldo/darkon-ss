@@ -97,7 +97,7 @@ add_custom_command(
 		-L/opt/devkitpro/libnx/lib -lnx -Wl,--gc-sections -Wl,--build-id=none -Wl,--wrap,exit
 	COMMAND elf2nso ${forwarder_OUTPUT}/hbl.elf ${forwarder_OUTPUT}/hbl.nso
 	COMMAND npdmtool ${forwarder_SOURCE}/hbl.json ${forwarder_OUTPUT}/hbl.npdm
-	COMMAND nacptool --create "YabaSanshiro NX" "Thorhax" "${YAB_NX_RELEASE_VERSION}" ${forwarder_OUTPUT}/default.nacp
+	COMMAND nacptool --create "Darkon SS" "Based on YabaSanshiro NX by Thorhax" "${YAB_NX_RELEASE_VERSION}" ${forwarder_OUTPUT}/default.nacp
 	DEPENDS ${forwarder_SOURCE}/main.c ${forwarder_SOURCE}/trampoline.s ${forwarder_SOURCE}/hbl.json
 	COMMENT "Building the HOME Menu shortcut payload"
 	VERBATIM)

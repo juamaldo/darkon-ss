@@ -70,9 +70,9 @@ namespace DolphinSwitch
 {
 namespace
 {
-constexpr std::string_view DATA_DIRECTORY = "sdmc:/switch/yabasanshiro";
-constexpr std::string_view CONFIG_PATH = "sdmc:/switch/yabasanshiro/launcher.ini";
-constexpr std::string_view COVER_DIRECTORY = "sdmc:/switch/yabasanshiro/covers";
+constexpr std::string_view DATA_DIRECTORY = "sdmc:/switch/darkonss";
+constexpr std::string_view CONFIG_PATH = "sdmc:/switch/darkonss/launcher.ini";
+constexpr std::string_view COVER_DIRECTORY = "sdmc:/switch/darkonss/covers";
 constexpr int COVER_CACHE_LIMIT = 64;
 constexpr int COVER_REQUEST_BUDGET = 48;
 constexpr int COVER_UPLOAD_BUDGET = 2;
@@ -244,7 +244,7 @@ public:
     FILE* file = std::fopen(temporary.c_str(), "wb");
     if (!file)
       return false;
-    bool ok = std::fputs("# YabaSanshiro NX launcher\n", file) >= 0;
+    bool ok = std::fputs("# Darkon SS launcher\n", file) >= 0;
     for (const auto& [key, value] : m_values)
     {
       if (!ok || std::fprintf(file, "%s = %s\n", key.c_str(), value.c_str()) < 0)
@@ -786,7 +786,7 @@ static constexpr SettingHelpEntry SETTING_HELP[] = {
      "options do not change emulation."},
     {"Language", "Launcher language",
      "Changes the language used by the launcher. System follows the console language. "
-     "Translation overrides can be placed in switch/yabasanshiro/i18n on the SD card."},
+     "Translation overrides can be placed in switch/darkonss/i18n on the SD card."},
     {"Library & storage", "Settings group",
      "Manages game folders, USB drives, SMB network shares and cover artwork used by "
      "the launcher."},
@@ -812,9 +812,9 @@ static constexpr SettingHelpEntry SETTING_HELP[] = {
     {"SteamGridDB API key", "Artwork service",
      "Edits the API key used to search and download SteamGridDB covers and shortcut icons. Leave "
      "it blank to remove the saved key."},
-    {"Download from SteamGridDB", "Artwork service",
-     "Searches SteamGridDB for this game and replaces its custom cover with the selected online "
-     "artwork."},
+    {"Download cover", "Artwork service",
+     "Shows the Saturn box art found for this game and downloads the one you pick. SteamGridDB can "
+     "be searched too, with an API key."},
     {"Import cover from file", "Local artwork",
      "Imports a PNG, JPEG, WebP or BMP image from SD, USB or SMB storage and stores it as this "
      "game's custom cover."},
@@ -828,8 +828,8 @@ static constexpr SettingHelpEntry SETTING_HELP[] = {
     {"SMB network shares", "Network storage",
      "Adds, edits and connects the network shares games can be played from."},
     {"Download covers", "Artwork service",
-     "Downloads a SteamGridDB cover for every game that doesn't have one yet. Needs a "
-     "SteamGridDB API key."},
+     "Downloads the Saturn box art for every game that doesn't have a cover yet. With a "
+     "SteamGridDB API key, games without box art are looked up there."},
 };
 
 std::optional<SettingHelpInfo> SaturnSettingHelp(std::string_view label);
@@ -1619,7 +1619,7 @@ bool Launcher::Initialize(bool applet_installer)
     m_width = 1920;
     m_height = 1080;
   }
-  m_window = SDL_CreateWindow("YabaSanshiro NX", 0, 0, m_width, m_height, SDL_WINDOW_FULLSCREEN);
+  m_window = SDL_CreateWindow("Darkon SS", 0, 0, m_width, m_height, SDL_WINDOW_FULLSCREEN);
   if (!m_window)
   {
     std::fprintf(stderr, "[Launcher] SDL window creation failed: %s\n", SDL_GetError());
@@ -1675,7 +1675,7 @@ bool Launcher::Initialize(bool applet_installer)
     // Present the launcher as soon as SDL, fonts and the theme are ready. Source restoration,
     // network startup and scanning happen after this frame so the user never waits on black.
     ClearBackground();
-    DrawHeader("YabaSanshiro NX");
+    DrawHeader("Darkon SS");
     const int panel_width = std::min(940, m_width - 64);
     constexpr int panel_height = 200;
     GlassPanel((m_width - panel_width) / 2, m_height / 2 - 88, panel_width, panel_height);
@@ -1777,7 +1777,7 @@ void Launcher::Shutdown()
 
 bool Launcher::ConfirmApplicationExit()
 {
-  if (!Confirm("Exit YabaSanshiro NX?",
+  if (!Confirm("Exit Darkon SS?",
                std::array<std::string, 2>{
                    std::string(m_localization.Translate(
                        "Active scans and network operations will be cancelled safely.")),
@@ -1802,12 +1802,12 @@ void Launcher::PrepareApplicationExit()
   // blocking in join() in that state made the Switch compositor fall back to a black frame.
   const auto render_closing = [&] {
     ClearBackground();
-    DrawHeader("YabaSanshiro NX");
+    DrawHeader("Darkon SS");
     const int panel_width = std::min(940, m_width - 64);
     constexpr int panel_height = 200;
     GlassPanel((m_width - panel_width) / 2, m_height / 2 - 88, panel_width, panel_height);
     DrawWrappedCentered(m_font_large, m_width / 2, m_height / 2 - 48, panel_width - 64, 48, 2,
-                        m_localization.Translate("Closing YabaSanshiro NX..."), m_value);
+                        m_localization.Translate("Closing Darkon SS..."), m_value);
     DrawWrappedCentered(m_font_small, m_width / 2, m_height / 2 + 30, panel_width - 64, 32, 2,
                         m_localization.Translate("Finishing background operations safely."), m_dim);
     SDL_RenderPresent(m_renderer);
@@ -3036,7 +3036,7 @@ void Launcher::DrawHeader(std::string_view title, std::string_view context)
   // Header titles are launcher-owned UI.  Context strings are deliberately left raw because
   // they frequently contain game names, paths, profile names, or remote share names.
   title = m_localization.Translate(title);
-  DrawPageHeader(title, "YabaSanshiro NX", context);
+  DrawPageHeader(title, "Darkon SS", context);
 }
 
 int Launcher::SettingsRowHeight() const
@@ -5913,10 +5913,28 @@ CoverDecodeResult Launcher::DecodeCover(const CoverDecodeJob& job)
   }
   result.width = rgba->w;
   result.height = rgba->h;
-  result.pixels.resize(static_cast<std::size_t>(result.width) * result.height * 4);
-  for (int row = 0; row < result.height; ++row)
+  // Covers are drawn into 2:3 frames. Japanese Saturn boxes are nearly square, so centre them on a
+  // dark 2:3 background instead of letting them be stretched.
+  int offset = 0;
+  if (rgba->w * 4 > rgba->h * 3)
   {
-    std::memcpy(result.pixels.data() + static_cast<std::size_t>(row) * result.width * 4,
+    result.height = std::max(rgba->h, rgba->w * 3 / 2);
+    offset = (result.height - rgba->h) / 2;
+  }
+  result.pixels.resize(static_cast<std::size_t>(result.width) * result.height * 4);
+  if (offset > 0)
+  {
+    for (std::size_t pixel = 0; pixel < result.pixels.size(); pixel += 4)
+    {
+      result.pixels[pixel] = 16;
+      result.pixels[pixel + 1] = 18;
+      result.pixels[pixel + 2] = 24;
+      result.pixels[pixel + 3] = 255;
+    }
+  }
+  for (int row = 0; row < rgba->h; ++row)
+  {
+    std::memcpy(result.pixels.data() + static_cast<std::size_t>(row + offset) * result.width * 4,
                 static_cast<const Uint8*>(rgba->pixels) + static_cast<std::size_t>(row) * rgba->pitch,
                 static_cast<std::size_t>(result.width) * 4);
   }
@@ -7101,7 +7119,7 @@ void Launcher::GameSourcesScreen()
     const std::string summary =
         std::to_string(m_sources.size()) + " " +
         std::string(m_localization.Translate(m_sources.size() == 1 ? "folder" : "folders"));
-    DrawPageHeader(m_localization.Translate("Game folders"), "YabaSanshiro NX", summary,
+    DrawPageHeader(m_localization.Translate("Game folders"), "Darkon SS", summary,
                    m_localization.Translate("Scanned recursively"));
     GlassPanel(44, list_y - 13, m_width - 88,
                std::min(visible, count - top) * row_height + 18);
@@ -8465,7 +8483,7 @@ void Launcher::LibrarySettings()
         "Game folders", "File manager", "SMB network shares", "Download covers"};
     const std::array<std::string, row_count> values = {
         folder_value, std::string(m_localization.Translate("SD / USB / SMB")), smb_value,
-        std::string(m_localization.Translate("SteamGridDB batch"))};
+        std::string(m_localization.Translate("Saturn box art"))};
     for (int row = 0; row < row_count; ++row)
     {
       const bool current = row == selection;
@@ -8516,7 +8534,8 @@ bool Launcher::ChooseForwarderIcon(Game* game, std::string* output_path)
         [&] {
           CoverDownload::RequestOptions options{&cancel};
           std::vector<CoverDownload::GameResult> games;
-          if (CoverDownload::SearchGames(api_key, game->title, &games, &options) ==
+          if (CoverDownload::SearchGames(api_key, CoverDownload::SearchTitle(game->title),
+                                         &games, &options) ==
                   CoverDownload::Result::Ok &&
               !games.empty())
           {
@@ -8705,7 +8724,7 @@ void Launcher::CreateHomeShortcut(Game* game)
           game->metadata->GetMaker() :
           std::string{};
   if (author.empty())
-    author = "Thorhax";
+    author = "Darkon SS";
   std::string icon_path = CoverPath(*game);
   if (!RegularFileExists(icon_path))
     icon_path = "romfs:/fwd/icon.jpg";
@@ -9504,14 +9523,33 @@ void Launcher::NetworkSharesScreen()
   }
 }
 
+namespace
+{
+// The region word used in the box art collection's names
+std::string BoxArtRegion(DiscIO::Region region)
+{
+  switch (region)
+  {
+  case DiscIO::Region::NTSC_J:
+    return "japan";
+  case DiscIO::Region::NTSC_U:
+    return "usa";
+  case DiscIO::Region::PAL:
+    return "europe";
+  default:
+    return {};
+  }
+}
+}  // namespace
+
 void Launcher::DownloadCovers()
 {
   const std::string api_key = Trim(m_store.Get("Network/SteamGridDBKey"));
-  if (!m_cover_download_ready || api_key.empty())
+  if (!m_cover_download_ready)
   {
-    RenderMessage("Cover download unavailable",
-                  std::array<std::string, 2>{"A SteamGridDB API key is required.",
-                                             "Configure it in Settings > Launcher."},
+    RenderMessage("Cover downloads unavailable",
+                  std::array<std::string, 2>{"The network or HTTP client could not be initialized.",
+                                             "Check the Switch network connection and try again."},
                   true);
     return;
   }
@@ -9520,13 +9558,14 @@ void Launcher::DownloadCovers()
     std::string key;
     std::string title;
     std::string path;
+    std::string region;
   };
   std::vector<MissingCover> missing;
   for (const Game& game : m_games)
   {
     const std::string path = CoverPath(game);
     if (!RegularFileExists(path))
-      missing.push_back({game.key, game.title, path});
+      missing.push_back({game.key, game.title, path, BoxArtRegion(game.region)});
   }
   if (missing.empty())
   {
@@ -9552,8 +9591,14 @@ void Launcher::DownloadCovers()
     {
       if (cancel.load(std::memory_order_acquire))
         break;
-      const CoverDownload::Result result =
-          CoverDownload::DownloadBestCover(api_key, item.title, item.path, nullptr, &options);
+      // The real Saturn box first; SteamGridDB, when there is a key, for what it doesn't have
+      CoverDownload::Result result = CoverDownload::Result::NotFound;
+      const auto matches = CoverDownload::FindBoxArt(item.title, item.region, 1);
+      if (!matches.empty())
+        result = CoverDownload::DownloadBoxArt(matches.front().file, item.path, &options);
+      if (result != CoverDownload::Result::Ok && result != CoverDownload::Result::Cancelled &&
+          !api_key.empty())
+        result = CoverDownload::DownloadBestCover(api_key, item.title, item.path, nullptr, &options);
       if (result == CoverDownload::Result::Ok)
       {
         downloaded.fetch_add(1, std::memory_order_relaxed);
@@ -9763,6 +9808,39 @@ void Launcher::DownloadCover(Game* game)
                   true);
     return;
   }
+  const std::vector<BoxArt::Match> boxes =
+      CoverDownload::FindBoxArt(game->title, BoxArtRegion(game->region), 12);
+  std::vector<std::string> sources;
+  sources.reserve(boxes.size() + 1);
+  for (const BoxArt::Match& box : boxes)
+    sources.push_back(box.name);
+  sources.emplace_back(m_localization.Translate("Search SteamGridDB..."));
+  const int source = boxes.empty() ? 0 : Dropdown("Choose box art", sources, -1, true, false);
+  if (source < 0)
+    return;
+  if (source < static_cast<int>(boxes.size()))
+  {
+    std::atomic_bool cancel{false};
+    CoverDownload::Result result = CoverDownload::Result::Error;
+    CoverDownload::RequestOptions options{&cancel};
+    RunBusyTask(
+        "Downloading selected cover", boxes[source].name,
+        [&] {
+          result = CoverDownload::DownloadBoxArt(boxes[source].file, CoverPath(*game), &options);
+        },
+        &cancel);
+    if (result == CoverDownload::Result::Ok)
+    {
+      ReloadCover(game);
+      Toast("Cover downloaded", 1200);
+    }
+    else if (result != CoverDownload::Result::Cancelled)
+    {
+      RenderMessage("Cover download failed",
+                    std::array<std::string, 1>{CoverDownload::ResultMessage(result)});
+    }
+    return;
+  }
   const auto save_api_key = [&](std::string api_key) {
     api_key = Trim(std::move(api_key));
     m_store.Set("Network/SteamGridDBKey", api_key);
@@ -9781,7 +9859,7 @@ void Launcher::DownloadCover(Game* game)
     }
     api_key = save_api_key(std::move(api_key));
   }
-  std::string query = game->title;
+  std::string query = CoverDownload::SearchTitle(game->title);
   CoverDownload::GameResult selected_game;
   while (true)
   {
@@ -10047,7 +10125,7 @@ void Launcher::CoverSettings(Game* game)
   const std::string cover_path = CoverPath(*game);
   (void)RecoverAtomicFile(cover_path);
   const std::array<Row, 2> actions = {
-      Row{"Download from SteamGridDB", "Online artwork", true, false, false},
+      Row{"Download cover", "Online artwork", true, false, false},
       Row{"Import cover from file", "Local image", true, false, false},
   };
   int selection = 0;
@@ -10335,7 +10413,7 @@ void Launcher::SettingsRoot()
     }
 
     ClearBackground();
-    DrawPageHeader(m_localization.Translate("Settings"), "YabaSanshiro",
+    DrawPageHeader(m_localization.Translate("Settings"), "Darkon SS",
                    m_localization.Translate("Global settings"));
     const int column_width = std::min(980, m_width - 180);
     const int column_x = (m_width - column_width) / 2;
@@ -10637,7 +10715,7 @@ std::optional<LaunchRequest> Launcher::Run()
   if (!Initialize(false))
   {
     if (m_sdl_ready)
-      SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "YabaSanshiro NX",
+      SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Darkon SS",
                                "The full SDL launcher could not be initialized.", m_window);
     return std::nullopt;
   }
@@ -10647,7 +10725,7 @@ std::optional<LaunchRequest> Launcher::Run()
   StartUsbInitialization();
   if (!m_startup_message.empty())
   {
-    RenderMessage("YabaSanshiro NX", std::array<std::string, 1>{m_startup_message});
+    RenderMessage("Darkon SS", std::array<std::string, 1>{m_startup_message});
     m_startup_message.clear();
     BeginScreenFx();
   }

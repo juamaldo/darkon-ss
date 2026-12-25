@@ -24,10 +24,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 // Everything the Switch port keeps on the SD card lives under this directory,
 // next to the .nro itself.
-#define NX_DATA_DIR "sdmc:/switch/yabasanshiro"
-
-// Where builds before 0.1.0 kept their data; migrated on startup.
-#define NX_OLD_DATA_DIR "sdmc:/yabasanshiro"
+#define NX_DATA_DIR "sdmc:/switch/darkonss"
 
 namespace nx {
 
@@ -102,10 +99,6 @@ struct Settings {
 
 std::string dataPath(const char * name);
 void ensureDataDirs();
-
-// Moves data from NX_OLD_DATA_DIR into NX_DATA_DIR, skipping anything that
-// already exists at the new location. Logs what it did.
-void migrateOldDataDir();
 
 // Loads NX_DATA_DIR/settings.ini, writing a commented default file if missing, with the
 // game's own settings file (if any) over it. The launcher's settings pages use the same keys

@@ -466,7 +466,7 @@ void RenderDiscBrowser()
 void RenderAlert()
 {
   ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 205, 116, 255));
-  CenteredText(s_alert_caption.empty() ? "YabaSanshiro message" : s_alert_caption);
+  CenteredText(s_alert_caption.empty() ? "Darkon SS message" : s_alert_caption);
   ImGui::PopStyleColor();
   ImGui::Spacing();
   ImGui::PushTextWrapPos(ImGui::GetWindowWidth() - 30.0f);
@@ -715,7 +715,7 @@ void Draw()
                                      ImGuiWindowFlags_NoResize |
                                      ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
                                      ImGuiWindowFlags_NoInputs;
-  if (ImGui::Begin("YabaSanshiro quick menu", nullptr, flags))
+  if (ImGui::Begin("Darkon SS quick menu", nullptr, flags))
   {
     switch (s_page)
     {

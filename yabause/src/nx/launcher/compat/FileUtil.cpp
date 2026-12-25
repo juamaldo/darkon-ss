@@ -14,11 +14,11 @@ namespace File
 const std::string& GetUserPath(unsigned int index)
 {
   static const std::array<std::string, NUM_PATH_INDICES> paths = {
-      "sdmc:/switch/yabasanshiro/",               // D_USER_IDX
-      "sdmc:/switch/yabasanshiro/",               // D_CONFIG_IDX
-      "sdmc:/switch/yabasanshiro/GameSettings/",  // D_GAMESETTINGS_IDX
-      "sdmc:/switch/yabasanshiro/cache/",         // D_CACHE_IDX
-      "sdmc:/switch/yabasanshiro/cache/",         // D_SHADERCACHE_IDX
+      "sdmc:/switch/darkonss/",               // D_USER_IDX
+      "sdmc:/switch/darkonss/",               // D_CONFIG_IDX
+      "sdmc:/switch/darkonss/GameSettings/",  // D_GAMESETTINGS_IDX
+      "sdmc:/switch/darkonss/cache/",         // D_CACHE_IDX
+      "sdmc:/switch/darkonss/cache/",         // D_SHADERCACHE_IDX
   };
   static const std::string empty;
   return index < paths.size() ? paths[index] : empty;

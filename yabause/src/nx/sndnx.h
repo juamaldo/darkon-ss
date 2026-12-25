@@ -40,10 +40,10 @@ void SndNxTakeStats(SndNxStats * stats);
 
 // Record `seconds` of the output (48 kHz) and of the SCSP's own samples
 // (44.1 kHz), starting `start` seconds after the game starts, to
-// sdmc:/switch/yabasanshiro/audio_out.wav and audio_in.wav. seconds 0 = off.
+// sdmc:/switch/darkonss/audio_out.wav and audio_in.wav. seconds 0 = off.
 // Call before init.
 void SndNxSetDump(int start, int seconds);
-// Debug: with dump_start = -1 the capture waits for this (main.cpp: when sdmc:/switch/yabasanshiro/dump.now appears)
+// Debug: with dump_start = -1 the capture waits for this (main.cpp: when sdmc:/switch/darkonss/dump.now appears)
 void SndNxTriggerDump(void);
 
 #ifdef __cplusplus
